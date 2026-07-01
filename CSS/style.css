@@ -103,7 +103,7 @@ ol li{
 }
 
 ol li:hover{
-    color:#009246;
+    color:#e40707;
     transform:translateX(8px);
 }
 
@@ -118,12 +118,12 @@ table{
 caption{
     font-size:30px;
     margin-bottom:15px;
-    color:#009246;
+    color:#ec1a13;
     font-weight:bold;
 }
 
 th{
-    background:#009246;
+    background:#f8e111;
     color:white;
     padding:15px;
 }
@@ -159,7 +159,7 @@ select{
 input:focus,
 select:focus{
     outline:none;
-    border-color:#009246;
+    border-color:#cec10a;
     box-shadow:0 0 8px rgba(0,146,70,.4);
 }
 
@@ -207,7 +207,7 @@ input[type=submit]:hover{
 }
 
 .dark h1{
-    color:#3ddc84;
+    color:#d8340b;
 }
 
 .dark h2{
