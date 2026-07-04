@@ -1,164 +1,98 @@
-
-window.onload = function () {
-    alert("Bem-vindo ao Portal Oficial da Seleção da Alemanha!");
-};
-
-
-
-function tema() {
-    document.body.classList.toggle("dark");
-}
-
-
-const titulo = document.getElementById("titulo");
-
-if (titulo) {
-
-    titulo.ondblclick = function () {
-        alert("Forza Azzurri! 🇮🇹");
+function getInputs(){
+    return {
+        nome_completo: document.getElementById('nome_completo'),
+        email: document.getElementById('email'),
+        data_nascimento: document.getElementById('data_nascimento'),
+        pais_favorito: document.getElementById('pais_favorito'),
+        jogador_favorito: document.getElementById('jogador_favorito')
     };
-
 }
 
-const imagem = document.getElementById("Alemanha");
-
-if (imagem) {
-
-    imagem.onmouseover = function () {
-        imagem.style.transform = "scale(1.08)";
+function getValores(inputs){
+    return {
+        nome_completo: inputs.nome_completo.value.trim(),
+        email: inputs.email.value.trim(),
+        pais_favorito: inputs.pais_favorito.value.trim(),
+        data_nascimento: inputs.data_nascimento.value,
+        jogador_favorito: inputs.jogador_favorito.value
     };
-
-    imagem.onmouseout = function () {
-        imagem.style.transform = "scale(1)";
-    };
-
 }
 
+async function cadastrar(){
 
-const classificados = document.querySelectorAll(".classificado");
+    const inputs = getInputs();
+    const dados = getValores(inputs);
 
-classificados.forEach(function(time){
+    console.log(dados);
 
-    time.onmouseover = function(){
+    await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(dados)
+    });
 
-        this.style.color = "green";
-        this.style.fontWeight = "bold";
-
-    }
-
-    time.onmouseout = function(){
-
-        this.style.color = "";
-        this.style.fontWeight = "";
-
-    }
-
-});
-
-const eliminado = document.querySelector(".eliminado");
-
-if(eliminado){
-
-    eliminado.onmouseover = function(){
-
-        this.style.color = "red";
-        this.style.textDecoration = "line-through";
-
-    }
-
-    eliminado.onmouseout = function(){
-
-        this.style.color = "";
-        this.style.textDecoration = "";
-
-    }
-
+    window.location.href = './../html/resultado.html'; 
 }
 
+function calcularIdade(dataNascimento) {
 
-const formulario = document.getElementById("formulario");
-
-if(formulario){
-
-    const nome = document.getElementById("nome");
-    const email = document.getElementById("email");
-    const data = document.getElementById("data");
-    const cidade = document.getElementById("cidade");
-    const estado = document.getElementById("estado");
-    const jogador = document.getElementById("jogador");
-
-    nome.onfocus = function(){
-        this.style.background = "#ffffcc";
-    }
-
-    nome.onblur = function(){
-        this.style.background = "white";
-    }
-
-    email.onkeyup = function(){
-        email.style.borderColor = "green";
-    }
-
-    jogador.onchange = function(){
-        alert("Jogador escolhido: " + jogador.value);
-    }
-
-    formulario.onsubmit = function(e){
-
-        e.preventDefault();
-
-        localStorage.setItem("nome", nome.value);
-        localStorage.setItem("email", email.value);
-        localStorage.setItem("data", data.value);
-        localStorage.setItem("cidade", cidade.value);
-        localStorage.setItem("estado", estado.value);
-        localStorage.setItem("jogador", jogador.value);
-
-        window.location.href = "resultado.html";
-
-    };
-
-}
-
-
-if(document.getElementById("rNome")){
-
-    document.getElementById("rNome").innerHTML = localStorage.getItem("nome");
-    document.getElementById("rEmail").innerHTML = localStorage.getItem("email");
-    document.getElementById("rData").innerHTML = localStorage.getItem("data");
-    document.getElementById("rCidade").innerHTML = localStorage.getItem("cidade");
-    document.getElementById("rEstado").innerHTML = localStorage.getItem("estado");
-    document.getElementById("rJogador").innerHTML = localStorage.getItem("jogador");
-
-    const nascimento = new Date(localStorage.getItem("data"));
+    const nascimento = new Date(dataNascimento);
     const hoje = new Date();
 
     let idade = hoje.getFullYear() - nascimento.getFullYear();
 
     const mes = hoje.getMonth() - nascimento.getMonth();
 
-    if(mes < 0 || (mes === 0 && hoje.getDate() < nascimento.getDate())){
+    if (mes < 0 || (mes === 0 && hoje.getDate() < nascimento.getDate())) {
         idade--;
     }
 
-    document.getElementById("idade").innerHTML = idade;
+    return idade;
+}
 
-    let categoria = "";
+async function mostrarResultado(){
+  console.log("passei aqui");
 
-    if(idade <= 16){
 
-        categoria = "Torcedor Mirim";
+    const res = await fetch('/api/usuarios');
+    const usuarios = await res.json();
+    console.log(usuarios);
 
-    }else if(idade <= 30){
+    let html = `<table border="1">
+        <tr>
+            <th>ID</th><th>Nome_Completo</th><th>Email</th>
+            <th>Idade</th><th>Pais_Favorito</th><th>Jogador_Favorito</th>
+        </tr>`;
 
-        categoria = "Torcedor Novato";
-
-    }else{
-
-        categoria = "Torcedor Experiente";
-
+    for(const u of usuarios){
+        html += `
+        <tr>
+            <td>${u.id}</td>
+            <td>${u.nome_completo}</td>
+            <td>${u.email}</td>
+            <td>${calcularIdade(u.data_nascimento)}</td>
+            <td>${u.pais_favorito}</td>
+            <td>${u.jogador_favorito}</td>
+        </tr>`;
     }
 
-    document.getElementById("categoria").innerHTML = categoria;
+    html += "</table>";
 
+    document.getElementById('resultado').innerHTML = html;
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    const btn = document.getElementById('btnEnviar');
+
+    if(btn){
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            cadastrar();
+        });
+    }
+
+    if(document.getElementById('resultado')){
+        mostrarResultado();
+    }
+});

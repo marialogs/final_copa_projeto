@@ -7,7 +7,7 @@
 
 body{
     font-family: Arial, Helvetica, sans-serif;
-    background: linear-gradient(135deg,#000000,#ff0909,#fdec00);
+    background: linear-gradient(135deg,#000000,#ff2525,#ffef14);
     background-size: 300% 300%;
     animation: fundo 10s ease infinite;
     color: #222;
